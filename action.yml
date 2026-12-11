@@ -1,0 +1,46 @@
+name: Notify
+description: 企业微信应用消息推送（复合动作，可在业务工作流的 step 级调用）
+
+inputs:
+  status:
+    description: 通知正文状态文本（必填）
+    required: true
+  title:
+    description: 通知头部标题（选填）
+    required: false
+    default: ""
+  corp-id:
+    description: 企业微信 CorpID
+    required: false
+  corp-secret:
+    description: 企业微信应用 Secret
+    required: false
+  agent-id:
+    description: 企业微信应用 AgentId
+    required: false
+  proxy-url:
+    description: 代理地址（可选）
+    required: false
+  proxy-token:
+    description: 代理鉴权（可选）
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: 企业微信应用消息推送
+      shell: bash
+      env:
+        CORP_ID: ${{ inputs.corp-id }}
+        CORP_SECRET: ${{ inputs.corp-secret }}
+        AGENT_ID: ${{ inputs.agent-id }}
+        TEXT: |
+          🚀GitHub Action 通知
+
+          仓库: ${{ github.repository }}
+          ${{ inputs.title }}
+          -----------------------------
+          ${{ inputs.status }}
+        PROXY_URL: ${{ inputs.proxy-url }}
+        PROXY_TOKEN: ${{ inputs.proxy-token }}
+      run: python3 ${{ github.action_path }}/notify.py
